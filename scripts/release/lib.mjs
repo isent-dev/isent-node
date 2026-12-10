@@ -5,6 +5,7 @@ import { appendFileSync, readFileSync } from "node:fs";
 
 export const REPOSITORY = "isent-dev/isent-node";
 export const USER_AGENT = `isent-node-release (https://github.com/${REPOSITORY})`;
+export const NODE_NPM_PACKAGE = "@isent/isent";
 
 // Release versions, one strict form per registry family. No build metadata (`+...`), no leading `v`, no spaces or
 // shell characters: a version is used in tags, URLs, file names and sed expressions.
@@ -33,6 +34,13 @@ export const assertVersion = (value, kind = "semver", what = "version") => {
 // The SDK components of release-please-config.json: their tag prefix and version form.
 export const COMPONENTS = {
   node: { path: ".", tagPrefix: "v", kind: "semver" },
+};
+
+// The original v1.0.0 tag records the unscoped package, which npm rejected.
+// The scoped bootstrap tag records the exact source of the first registry release.
+export const nodeReleaseRef = (version) => {
+  assertVersion(version);
+  return version === "1.0.0" ? "refs/tags/v1.0.0-scoped-npm" : `refs/tags/v${version}`;
 };
 
 // A 40- or 64-character commit id.

@@ -100,7 +100,7 @@ jobs:
             echo "::error::Package is at the 0.0.0 placeholder on this commit: pass the published version as the version input."
             exit 1
           fi
-          tag_ref="refs/tags/v$version"
+          tag_ref=$(node scripts/release/guard.mjs node-release-ref "$version")
           tag_sha=$(git rev-parse --verify "$tag_ref^{commit}")
           git show "$tag_sha:.release-please-manifest.json" > "$RUNNER_TEMP/tag-manifest.json"
           node scripts/release/guard.mjs release-tag node "$tag_ref" "$tag_sha" --manifest "$RUNNER_TEMP/tag-manifest.json"
@@ -130,7 +130,7 @@ jobs:
           deno_bin=$(command -v deno)
           tgz="$RUNNER_TEMP/smoke-bundle/isent-$VERSION.tgz"
           jsr_meta="$RUNNER_TEMP/jsr-verified-meta.json"
-          node "$GITHUB_WORKSPACE/scripts/release/registry.mjs" npm --name isent --version "$VERSION" --dir . --ref "$tag_ref" --out-tgz "$tgz" --require-published
+          node "$GITHUB_WORKSPACE/scripts/release/registry.mjs" npm --name @isent/isent --version "$VERSION" --dir . --ref "$tag_ref" --out-tgz "$tgz" --require-published
           DENO_BIN_PATH="$deno_bin" node "$GITHUB_WORKSPACE/scripts/release/registry.mjs" jsr --version "$VERSION" --dir . --ref "$tag_ref" --out-meta "$jsr_meta" --require-published
           tgz_sha=$(sha256sum "$tgz" | awk '{print $1}')
           jsr_meta_sha=$(sha256sum "$jsr_meta" | awk '{print $1}')
@@ -138,13 +138,15 @@ jobs:
           jsr_prep="$RUNNER_TEMP/ts-jsr-prep"
           deno_cache_dir="$RUNNER_TEMP/ts-jsr-deno-dir"
           npm_prep="$RUNNER_TEMP/ts-npm-prep"
-          mkdir -p "$jsr_prep" "$deno_cache_dir" "$npm_prep/node_modules/isent"
+          npm_package_dir="$npm_prep/node_modules/@isent/isent"
+          mkdir -p "$jsr_prep" "$deno_cache_dir" "$npm_package_dir"
           echo '{ "private": true, "type": "module" }' > "$npm_prep/package.json"
-          tar -xzf "$tgz" --strip-components=1 -C "$npm_prep/node_modules/isent"
-          test "$(jq -r .version "$npm_prep/node_modules/isent/package.json")" = "$VERSION"
-          jq -e '((.dependencies // {}) | length) == 0' "$npm_prep/node_modules/isent/package.json" >/dev/null
-          sed 's#"../../dist/index.js"#"isent"#' "$program" > "$npm_prep/smoke.mjs"
-          grep -q 'import("isent")' "$npm_prep/smoke.mjs"
+          tar -xzf "$tgz" --strip-components=1 -C "$npm_package_dir"
+          test "$(jq -r .name "$npm_package_dir/package.json")" = "@isent/isent"
+          test "$(jq -r .version "$npm_package_dir/package.json")" = "$VERSION"
+          jq -e '((.dependencies // {}) | length) == 0' "$npm_package_dir/package.json" >/dev/null
+          sed 's#"../../dist/index.js"#"@isent/isent"#' "$program" > "$npm_prep/smoke.mjs"
+          grep -Fq 'import("@isent/isent")' "$npm_prep/smoke.mjs"
           node --check "$npm_prep/smoke.mjs"
           tar -C "$npm_prep" -czf "$RUNNER_TEMP/smoke-bundle/ts-npm-bundle.tar.gz" package.json node_modules smoke.mjs
           npm_bundle_sha=$(sha256sum "$RUNNER_TEMP/smoke-bundle/ts-npm-bundle.tar.gz" | awk '{print $1}')
@@ -293,7 +295,7 @@ jobs:
             version=$(jq -r .version package.json)
           fi
           node scripts/release/guard.mjs version semver "$version"
-          expected_tag_ref="refs/tags/v$version"
+          expected_tag_ref=$(node scripts/release/guard.mjs node-release-ref "$version")
           meta_version=$(jq -r .version "$RUNNER_TEMP/smoke-bundle/meta.json")
           tag_ref=$(jq -r .tagRef "$RUNNER_TEMP/smoke-bundle/meta.json")
           tag_sha=$(jq -r .tagSha "$RUNNER_TEMP/smoke-bundle/meta.json")

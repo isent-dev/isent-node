@@ -1,5 +1,5 @@
 // The runtime smoke checks, shared by every runtime: plain ESM with no Node APIs, so Workers can run it too.
-// `sdk` is the built package (`isent` and `isent/webhooks` exports); `baseUrl` points at mock-api.mjs.
+// `sdk` is the built package (`@isent/isent` and its webhook exports); `baseUrl` points at mock-api.mjs.
 
 function assert(condition, message) {
   if (!condition) throw new Error(`check failed: ${message}`);
@@ -104,7 +104,7 @@ export async function runChecks(sdk, baseUrl, apiKey, filePath) {
     assert(thrown instanceof IsentError && thrown.name === "conflict", "throwOnError");
   });
 
-  await check("isent/webhooks (sign and verify)", async () => {
+  await check("@isent/isent/webhooks (sign and verify)", async () => {
     const secret = "whsec_aXNlbnQgdGVzdCB2ZWN0b3JzLCBub3QgYSByZWFsIHNlY3JldA==";
     const payload = JSON.stringify({ type: "email.sent", created_at: "t", data: { email_id: "em_1" } });
     const timestamp = Math.floor(Date.now() / 1000);

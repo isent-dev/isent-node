@@ -47,12 +47,23 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gunzipSync, inflateRawSync } from "node:zlib";
-import { annotate, assertVersion, get, isSha, REPOSITORY, setOutput, sha256File, USER_AGENT } from "./lib.mjs";
+import {
+  annotate,
+  assertVersion,
+  get,
+  isSha,
+  NODE_NPM_PACKAGE,
+  nodeReleaseRef,
+  REPOSITORY,
+  setOutput,
+  sha256File,
+  USER_AGENT,
+} from "./lib.mjs";
 
-const standaloneReleaseCommit = (git, at, expectedVersion) => {
+const standaloneReleaseCommit = (git, at, expectedName, expectedVersion) => {
   const pkg = JSON.parse(git("show", `${at}:package.json`));
-  if (pkg.version !== expectedVersion) {
-    throw new Error(`package.json at ${at} is ${pkg.version}, expected ${expectedVersion}`);
+  if (pkg.name !== expectedName || pkg.version !== expectedVersion) {
+    throw new Error(`package.json at ${at} is ${pkg.name}@${pkg.version}, expected ${expectedName}@${expectedVersion}`);
   }
   return at;
 };
@@ -1696,9 +1707,10 @@ export const verifyNpm = async (name, version, { repo = REPOSITORY, fetchImpl = 
     .split(/,\s*/)
     .filter((entry) => entry.startsWith("URI:"))
     .map((entry) => entry.slice(4));
+  const tagRef = repo === REPOSITORY && name === NODE_NPM_PACKAGE ? nodeReleaseRef(version) : `refs/tags/v${version}`;
   const allowedWorkflows = [
     `https://github.com/${repo}/.github/workflows/release.yml@refs/heads/main`,
-    `https://github.com/${repo}/.github/workflows/release.yml@refs/tags/v${version}`,
+    `https://github.com/${repo}/.github/workflows/release.yml@${tagRef}`,
   ];
   if (!uris.some((u) => allowedWorkflows.includes(u)))
     throw fail(`its provenance was signed for ${uris.join(", ") || "no workflow"}, not ${allowedWorkflows.join(" or ")}`);
@@ -1750,7 +1762,7 @@ const repositoryRoot = resolve(fileURLToPath(import.meta.url), "../../..");
 export const npmSource = async (name, version, { git = gitIn(repositoryRoot), ...options } = {}) => {
   const verified = await verifyNpm(name, version, options);
   try {
-    return { ...verified, source: standaloneReleaseCommit(git, verified.runCommit, version) };
+    return { ...verified, source: standaloneReleaseCommit(git, verified.runCommit, name, version) };
   } catch (error) {
     throw new NotVerified(
       "npm",
