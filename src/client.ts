@@ -101,9 +101,11 @@ export class Isent<TThrow extends boolean = false> {
         "isent: this client is running in a browser, which exposes your API key to anyone who opens the page. Call isent from your server.",
       );
     }
+    let baseUrl = options.baseUrl || env("ISENT_BASE_URL") || DEFAULT_BASE_URL;
+    while (baseUrl.endsWith("/")) baseUrl = baseUrl.slice(0, -1);
     const http = new HttpClient({
       apiKey: key,
-      baseUrl: (options.baseUrl || env("ISENT_BASE_URL") || DEFAULT_BASE_URL).replace(/\/+$/, ""),
+      baseUrl,
       timeout: options.timeout ?? 30_000,
       maxRetries: options.maxRetries ?? 2,
       fetch: options.fetch,
