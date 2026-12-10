@@ -1,0 +1,18 @@
+{
+  "name": "@isent/isent",
+  "version": "0.0.0",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./webhooks": "./src/webhooks/index.ts",
+    "./react": "./src/react/index.ts",
+    "./nodemailer": "./src/nodemailer/index.ts"
+  },
+  "imports": {
+    "@react-email/render": "npm:@react-email/render@^2.3.1",
+    "react": "npm:react@^19"
+  },
+  "publish": {
+    "include": ["src/**/*.ts", "README.md", "LICENSE", "jsr.json"]
+  }
+}
