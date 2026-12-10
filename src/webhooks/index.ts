@@ -1,7 +1,7 @@
 /**
  * `isent/webhooks`: verify webhook requests without the API client.
  *
- *   import { verifyWebhook } from "isent/webhooks";
+ *   import { verifyWebhook } from "@isent/isent/webhooks";
  */
 
 export type {

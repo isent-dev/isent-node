@@ -11,14 +11,14 @@ The official TypeScript SDK for the [isent](https://isent.dev) email API.
 ## Install
 
 ```sh
-npm install isent
-# or: bun add isent · pnpm add isent · yarn add isent · deno add jsr:@isent/isent
+npm install @isent/isent
+# or: bun add @isent/isent · pnpm add @isent/isent · yarn add @isent/isent · deno add jsr:@isent/isent
 ```
 
 ## Quickstart
 
 ```ts
-import { Isent } from "isent";
+import { Isent } from "@isent/isent";
 
 const isent = new Isent("is_live_..."); // or set ISENT_API_KEY and call new Isent()
 
@@ -212,7 +212,7 @@ Install `@react-email/render` (and React), then import from `isent/react`: the s
 `emails.send` and `emails.batch`.
 
 ```tsx
-import { Isent } from "isent/react";
+import { Isent } from "@isent/isent/react";
 import { WelcomeEmail } from "./emails/welcome";
 
 const isent = new Isent();
@@ -234,7 +234,7 @@ this subpath.
 
 ```ts
 import nodemailer from "nodemailer";
-import { isentTransport, type IsentMailOptions } from "isent/nodemailer";
+import { isentTransport, type IsentMailOptions } from "@isent/isent/nodemailer";
 
 const transporter = nodemailer.createTransport(isentTransport({ apiKey: process.env.ISENT_API_KEY }));
 
@@ -266,7 +266,7 @@ typed event, or throws a `WebhookVerificationError` with a `reason` (`invalid_si
 `isent/webhooks` loads nothing else from the SDK.
 
 ```ts
-import { verifyWebhook, type WebhookEvent } from "isent/webhooks";
+import { verifyWebhook, type WebhookEvent } from "@isent/isent/webhooks";
 
 function handle(event: WebhookEvent) {
   switch (event.type) {
@@ -284,7 +284,7 @@ Deliveries are retried; deduplicate on the `webhook-id` header, which is the sam
 
 ```ts
 import express from "express";
-import { verifyWebhook } from "isent/webhooks";
+import { verifyWebhook } from "@isent/isent/webhooks";
 
 const app = express();
 app.post("/webhooks/isent", express.raw({ type: "application/json" }), async (req, res) => {
@@ -302,7 +302,7 @@ app.post("/webhooks/isent", express.raw({ type: "application/json" }), async (re
 
 ```ts
 // app/api/webhooks/isent/route.ts
-import { verifyWebhook } from "isent/webhooks";
+import { verifyWebhook } from "@isent/isent/webhooks";
 
 export async function POST(request: Request) {
   const payload = await request.text();
@@ -320,7 +320,7 @@ export async function POST(request: Request) {
 
 ```ts
 import { Hono } from "hono";
-import { verifyWebhook } from "isent/webhooks";
+import { verifyWebhook } from "@isent/isent/webhooks";
 
 const app = new Hono<{ Bindings: { ISENT_WEBHOOK_SECRET: string } }>();
 app.post("/webhooks/isent", async (c) => {
@@ -337,7 +337,7 @@ app.post("/webhooks/isent", async (c) => {
 ### Cloudflare Workers
 
 ```ts
-import { verifyWebhook } from "isent/webhooks";
+import { verifyWebhook } from "@isent/isent/webhooks";
 
 export default {
   async fetch(request: Request, env: { ISENT_WEBHOOK_SECRET: string }): Promise<Response> {

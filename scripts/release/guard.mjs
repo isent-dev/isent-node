@@ -11,6 +11,8 @@ import { execFileSync } from "node:child_process";
 //     For a manual re-publish of an SDK (release.yml): <ref> must be the component's release tag, its version a strict
 //     release version that equals the component's version in .release-please-manifest.json at that commit, and <sha>
 //     on main. Prints the version.
+//   node scripts/release/guard.mjs node-release-ref <version>
+//     Prints the protected release ref for the given Node SDK registry version.
 //   node scripts/release/guard.mjs manifest-version <component> <version>
 //     Fails unless <version> is a strict release version that equals the component's version in
 //     .release-please-manifest.json of the checked-out commit.
@@ -26,7 +28,7 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { assertVersion, COMPONENTS, isOnBranch } from "./lib.mjs";
+import { assertVersion, COMPONENTS, isOnBranch, nodeReleaseRef } from "./lib.mjs";
 import { npmSource } from "./registry.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -47,7 +49,12 @@ export const releaseTagVersion = (component, ref, manifest) => {
   if (typeof ref !== "string" || !ref.startsWith(prefix)) {
     throw new Error(`run this on a ${spec.tagPrefix}X.Y.Z tag to publish ${component} (it runs on ${ref})`);
   }
-  return manifestVersion(component, ref.slice(prefix.length), manifest, `the tag ${ref.slice("refs/tags/".length)}`);
+  const tagVersion = ref === nodeReleaseRef("1.0.0") ? "1.0.0" : ref.slice(prefix.length);
+  const version = manifestVersion(component, tagVersion, manifest, `the tag ${ref.slice("refs/tags/".length)}`);
+  if (ref !== nodeReleaseRef(version)) {
+    throw new Error(`the ${component} registry release for ${version} requires ${nodeReleaseRef(version)} (got ${ref})`);
+  }
+  return version;
 };
 
 // A version to release for a component: its strict form, and the component's version in the manifest of the same commit.
@@ -95,13 +102,16 @@ const main = async ([command, ...args]) => {
       console.log(`${args[0]} is on main`);
       return;
     }
+    case "node-release-ref": {
+      console.log(nodeReleaseRef(args[0]));
+      return;
+    }
     case "release-tag": {
       const [component, ref, sha, flag, manifestArg] = args;
       await assertOnMain(sha);
       const manifestPath = flag === "--manifest" && manifestArg ? resolve(manifestArg) : join(root, ".release-please-manifest.json");
       const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
-      const version = releaseTagVersion(component, ref, manifest);
-      console.log(`Publishing ${component} ${version} from ${ref.slice("refs/tags/".length)} (${sha}, on main)`);
+      console.log(releaseTagVersion(component, ref, manifest));
       return;
     }
     case "manifest-version": {
@@ -125,13 +135,15 @@ const main = async ([command, ...args]) => {
       return;
     }
     default:
-      throw new Error(`usage: guard.mjs version|on-main|release-tag|manifest-version|cli-tag ... (got ${JSON.stringify(command)})`);
+      throw new Error(
+        `usage: guard.mjs version|on-main|node-release-ref|release-tag|manifest-version|cli-tag ... (got ${JSON.stringify(command)})`,
+      );
   }
 };
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   main(process.argv.slice(2)).catch((error) => {
-    console.log(`::error title=Release refused::${String(error.message).replace(/\r?\n/g, " ")}`);
+    console.error(`::error title=Release refused::${String(error.message).replace(/\r?\n/g, " ")}`);
     process.exit(1);
   });
 }

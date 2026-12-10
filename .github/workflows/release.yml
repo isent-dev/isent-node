@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: Re-run build & publish for the checked-out vX.Y.Z tag (must be on main).
+        description: Build and publish from the protected release tag for this version.
         type: boolean
         default: false
 
@@ -53,9 +53,7 @@ jobs:
           fi
           git fetch --no-tags origin "$SHA"
           git show "$SHA:.release-please-manifest.json" > "$RUNNER_TEMP/tag-manifest.json"
-          node scripts/release/guard.mjs release-tag node "$REF" "$SHA" --manifest "$RUNNER_TEMP/tag-manifest.json"
-          version="${REF#refs/tags/v}"
-          node scripts/release/guard.mjs version semver "$version"
+          version=$(node scripts/release/guard.mjs release-tag node "$REF" "$SHA" --manifest "$RUNNER_TEMP/tag-manifest.json")
           printf 'mode=publish\nversion=%s\nrelease_sha=%s\n' "$version" "$SHA" >> "$GITHUB_OUTPUT"
 
   release-please:
@@ -107,6 +105,12 @@ jobs:
           VERSION: ${{ needs.release-please.outputs.version || needs.check-ref.outputs.version }}
         run: |
           node scripts/release/guard.mjs version semver "$VERSION"
+          pkg_name=$(jq -r .name package.json)
+          jsr_name=$(jq -r .name jsr.json)
+          if [ "$pkg_name" != "@isent/isent" ] || [ "$jsr_name" != "@isent/isent" ]; then
+            echo "::error::Both package.json and jsr.json must name @isent/isent."
+            exit 1
+          fi
           pkg_ver=$(jq -r .version package.json)
           jsr_ver=$(jq -r .version jsr.json)
           src_ver=$(sed -n 's/^export const VERSION = "\([^"]*\)".*/\1/p' src/version.ts | head -n 1)
@@ -142,7 +146,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: release
-      url: https://www.npmjs.com/package/isent
+      url: https://www.npmjs.com/package/@isent/isent
     permissions:
       contents: read
       id-token: write
@@ -185,7 +189,7 @@ jobs:
         id: npm_pre
         env:
           VERSION: ${{ needs.release-please.outputs.version || needs.check-ref.outputs.version }}
-        run: node scripts/release/registry.mjs npm --name isent --version "$VERSION" --dir .
+        run: node scripts/release/registry.mjs npm --name @isent/isent --version "$VERSION" --dir .
       - name: Publish prepacked tarball to npm
         if: steps.npm_pre.outputs.published == 'false'
         env:
@@ -205,7 +209,7 @@ jobs:
         id: npm_verified
         env:
           VERSION: ${{ needs.release-please.outputs.version || needs.check-ref.outputs.version }}
-        run: node scripts/release/registry.mjs npm --name isent --version "$VERSION" --dir . --require-published
+        run: node scripts/release/registry.mjs npm --name @isent/isent --version "$VERSION" --dir . --require-published
       - name: Set up Deno for JSR verification and publish
         uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:

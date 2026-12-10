@@ -1,8 +1,11 @@
 {
-  "name": "isent",
+  "name": "@isent/isent",
   "version": "1.0.0",
   "description": "The official TypeScript SDK for the isent email API.",
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
   "homepage": "https://isent.dev/docs",
   "repository": {
     "type": "git",

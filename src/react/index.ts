@@ -2,7 +2,7 @@
  * `isent/react`: the same client, with `react` on emails.send and emails.batch, rendered by `@react-email/render`
  * (an optional peer dependency you install with React). Nothing here is loaded by the core `isent` entry.
  *
- *   import { Isent } from "isent/react";
+ *   import { Isent } from "@isent/isent/react";
  *   await isent.emails.send({ from, to, subject, react: <Welcome name="Amira" /> });
  */
 import { render } from "@react-email/render";
