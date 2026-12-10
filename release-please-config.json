@@ -1,5 +1,6 @@
 {
   "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "bootstrap-sha": "c18e5c3ee3f698769836d11bb8884383c1376f6c",
   "include-component-in-tag": false,
   "include-v-in-tag": true,
   "packages": {
