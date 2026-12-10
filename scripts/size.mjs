@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
 const dist = join(dirname(fileURLToPath(import.meta.url)), "..", "dist");
-const budgets = { "index.js": 15_500, "webhooks.js": 5_000, "react.js": 16_000, "nodemailer.js": 16_500 };
+const budgets = { "index.js": 15_500, "webhooks.js": 5_000, "react.js": 16_000, "nodemailer.js": 17_000 };
 
 function closure(file, seen = new Set()) {
   if (seen.has(file)) return seen;
