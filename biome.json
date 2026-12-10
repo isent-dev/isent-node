@@ -48,6 +48,12 @@
           }
         }
       }
+    },
+    {
+      "includes": ["jsr.json"],
+      "formatter": {
+        "enabled": false
+      }
     }
   ]
 }
