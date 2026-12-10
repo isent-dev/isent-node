@@ -1,0 +1,129 @@
+{
+  "name": "isent",
+  "version": "0.0.0",
+  "description": "The official TypeScript SDK for the isent email API.",
+  "license": "MIT",
+  "homepage": "https://isent.dev/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/isent-dev/isent-node.git"
+  },
+  "bugs": "https://github.com/isent-dev/isent-node/issues",
+  "keywords": [
+    "isent",
+    "email",
+    "transactional email",
+    "email api",
+    "sdk",
+    "webhooks",
+    "react email",
+    "nodemailer"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./webhooks": {
+      "import": {
+        "types": "./dist/webhooks.d.ts",
+        "default": "./dist/webhooks.js"
+      },
+      "require": {
+        "types": "./dist/webhooks.d.cts",
+        "default": "./dist/webhooks.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./nodemailer": {
+      "import": {
+        "types": "./dist/nodemailer.d.ts",
+        "default": "./dist/nodemailer.js"
+      },
+      "require": {
+        "types": "./dist/nodemailer.d.cts",
+        "default": "./dist/nodemailer.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "test": "vitest run",
+    "test:types": "vitest run --typecheck.only",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p test",
+    "size": "node scripts/size.mjs",
+    "smoke": "node scripts/smoke/run.mjs",
+    "check:package": "publint && attw --pack . --profile node16",
+    "test:coverage": "vitest run --coverage",
+    "test:contract": "vitest run --config vitest.contract.config.ts",
+    "smoke:runtime": "node scripts/runtime/esm.mjs && node scripts/runtime/cjs.cjs",
+    "smoke:workers": "node scripts/runtime/workers.mjs",
+    "lint": "biome check .",
+    "format": "biome check --write ."
+  },
+  "peerDependencies": {
+    "@react-email/render": ">=1.0.0",
+    "nodemailer": ">=6.9.0",
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "@react-email/render": {
+      "optional": true
+    },
+    "nodemailer": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "0.18.5",
+    "@react-email/render": "2.3.1",
+    "@types/node": "26.6.11",
+    "@types/nodemailer": "8.0.2",
+    "@types/react": "19.3.3",
+    "@vitest/coverage-v8": "5.1.2",
+    "miniflare": "4.20260730.0",
+    "nodemailer": "10.6.3",
+    "publint": "0.3.25",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "tsdown": "0.23.8",
+    "typescript": "7.0.2",
+    "vitest": "5.1.2",
+    "@biomejs/biome": "2.6.9",
+    "@stoplight/prism-cli": "5.16.0",
+    "jsr": "0.14.3"
+  },
+  "packageManager": "bun@1.4.4"
+}

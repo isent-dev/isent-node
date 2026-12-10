@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - name: Lint
+        run: bun run lint
+      - name: Typecheck
+        run: bun run typecheck
+      - name: Build
+        run: bun run build
+      - name: Unit and type tests (with coverage)
+        run: bun run test:coverage
+      - name: Bundle size budget
+        run: bun run size
+      - name: Package checks (publint, arethetypeswrong)
+        run: bun run check:package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: isent-dist
+          path: dist
+          retention-days: 3
+          if-no-files-found: error
+
+  runtimes:
+    name: Contract tests and runtimes
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: isent-dist
+          path: dist
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version-file: package.json
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 18
+      - name: Node 18
+        run: node scripts/runtime/esm.mjs && node scripts/runtime/cjs.cjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - name: Node 20
+        run: node scripts/runtime/esm.mjs && node scripts/runtime/cjs.cjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Node 22
+        run: node scripts/runtime/esm.mjs && node scripts/runtime/cjs.cjs
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Node 24
+        run: node scripts/runtime/esm.mjs && node scripts/runtime/cjs.cjs
+      - name: Bun
+        run: bun scripts/runtime/esm.mjs && bun scripts/runtime/cjs.cjs
+      - name: Cloudflare Workers (workerd through Miniflare)
+        run: node scripts/runtime/workers.mjs
+      - name: Contract tests (Prism)
+        run: bun run test:contract
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: v2.6.7
+          cache: true
+          cache-hash: ${{ hashFiles('jsr.json') }}
+      - name: Deno
+        run: deno run --allow-net --allow-env --allow-read --allow-write scripts/runtime/deno.mjs
+      - name: JSR publish dry run (clean worktree)
+        run: |
+          clean_dir="$RUNNER_TEMP/clean-jsr"
+          rm -rf "$clean_dir"
+          git clone --no-local "$GITHUB_WORKSPACE" "$clean_dir"
+          (
+            cd "$clean_dir"
+            bun install --frozen-lockfile --ignore-scripts
+            test -x "$clean_dir/node_modules/.bin/jsr"
+            test -z "$(git status --porcelain)"
+            DENO_BIN_PATH="$(command -v deno)" "$clean_dir/node_modules/.bin/jsr" publish --dry-run
+          )
