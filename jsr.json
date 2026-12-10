@@ -1,6 +1,6 @@
 {
   "name": "@isent/isent",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "license": "MIT",
   "exports": {
     ".": "./src/index.ts",
@@ -13,6 +13,11 @@
     "react": "npm:react@^19"
   },
   "publish": {
-    "include": ["src/**/*.ts", "README.md", "LICENSE", "jsr.json"]
+    "include": [
+      "src/**/*.ts",
+      "README.md",
+      "LICENSE",
+      "jsr.json"
+    ]
   }
 }
