@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.1](https://github.com/isent-dev/isent-node/compare/v1.0.0...v1.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **release:** Publish the Node SDK as @isent/isent ([#5](https://github.com/isent-dev/isent-node/issues/5)) ([79356e4](https://github.com/isent-dev/isent-node/commit/79356e4e63fc6d48f3336346886fb7e62939eedd))
+
 ## 1.0.0 (2026-12-10)
 
 
