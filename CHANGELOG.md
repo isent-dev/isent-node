@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.2](https://github.com/isent-dev/isent-node/compare/v1.0.1...v1.0.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **events:** Expose partial automation acceptance ([92edf40](https://github.com/isent-dev/isent-node/commit/92edf4062760a4543ebde45b16d3ea113a26cf64))
+* **events:** Expose partial automation acceptance ([efe5a0c](https://github.com/isent-dev/isent-node/commit/efe5a0ce0b97e68e9571394a29611b3f87a4985f))
+
 ## [1.0.1](https://github.com/isent-dev/isent-node/compare/v1.0.0...v1.0.1) (2026-12-10)
 
 
