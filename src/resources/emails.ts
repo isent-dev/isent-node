@@ -10,9 +10,11 @@ import type {
   Email,
   EmailDetail,
   ListEmailsParams,
+  SandboxEmail,
   SendBatchResponse,
   SendEmailParams,
   SendEmailResponse,
+  SimulateEmailParams,
   UpdateEmailParams,
 } from "../types/emails";
 
@@ -86,6 +88,20 @@ export class Emails<TThrow extends boolean = false> extends Resource<TThrow> {
     }
     const body = emails.map(recipientLists);
     return this.request({ method: "POST", path: "/emails/batch", body, idempotent: true, keepBody: BATCH }, options);
+  }
+
+  /** Preview an email and a webhook event without sending, using an unrestricted test key. */
+  simulate(params: SimulateEmailParams, options?: RequestOptions): Result<SandboxEmail, TThrow> {
+    return this.request(
+      {
+        method: "POST",
+        path: "/sandbox/emails",
+        body: params,
+        keepBody: KEEP.simulateEmail,
+        keepResponse: KEEP.sandboxEmail,
+      },
+      options,
+    );
   }
 
   /** One page of sent emails, newest first, without bodies. `GET /emails` */

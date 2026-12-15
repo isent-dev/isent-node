@@ -55,7 +55,7 @@ Every method takes request options last: `{ idempotencyKey, signal, timeout, hea
 
 ### Resources
 
-`emails`, `domains`, `apiKeys`, `contacts` (with `contacts.topics`), `segments` (with `segments.contacts`),
+`emails`, `receivedEmails` (with `receivedEmails.attachments`), `domains`, `apiKeys`, `contacts` (with `contacts.topics`), `segments` (with `segments.contacts`),
 `topics`, `broadcasts`, `templates`, `events`, `webhooks` (with `webhooks.deliveries`) and `suppressions`. Method
 names follow the API reference: `list`, `create`, `get`, `update`, `remove` and actions such as `emails.cancel`,
 `domains.verify` or `templates.publish`.
@@ -173,6 +173,43 @@ Or iterate over every item; pages are fetched as you go:
 for await (const contact of isent.contacts.iterate({ segmentId: "seg_123" })) {
   console.log(contact.email);
 }
+```
+
+## Received mail
+
+Use a live full-access key to read inbound messages. Treat message content, filenames and bytes as untrusted.
+
+```ts
+for await (const message of isent.receivedEmails.iterate({ recipient: "support@example.com" })) {
+  const { data, error } = await isent.receivedEmails.get(message.id);
+  if (error) throw error;
+  const file = data.attachments.find((item) => item.available && item.id);
+  if (file?.id) {
+    const result = await isent.receivedEmails.attachments.download(message.id, file.id);
+    if (result.error) throw result.error;
+    console.log(result.data.byteLength); // Uint8Array containing the original bytes
+  }
+}
+```
+
+Use `isent.receivedEmails.list({ query, recipient, domainId, limit, after })` for one page.
+Header names in `data.headers` retain their original spelling.
+
+## Sandbox previews
+
+Use a test key without domain restrictions to render a message and receive one unsigned webhook sample.
+The simulator sends no mail.
+
+```ts
+const { data, error } = await isent.emails.simulate({
+  from: "team@example.com",
+  to: "reader@example.com",
+  subject: "Welcome",
+  text: "Your account is ready.",
+  event: "email.delivered",
+});
+if (error) throw error;
+console.log(data.preview.subject, data.event.type);
 ```
 
 ## Attachments

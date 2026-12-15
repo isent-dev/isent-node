@@ -67,6 +67,9 @@ export const inArray = (keep: KeepPaths): KeepPaths => keep.map((p) => `*.${p}`)
 export const KEEP: {
   readonly contact: KeepPaths;
   readonly segment: KeepPaths;
+  readonly receivedEmailDetail: KeepPaths;
+  readonly simulateEmail: KeepPaths;
+  readonly sandboxEmail: KeepPaths;
   readonly emailDetail: KeepPaths;
   readonly webhookDelivery: KeepPaths;
   readonly sendEmail: KeepPaths;
@@ -75,6 +78,9 @@ export const KEEP: {
 } = {
   contact: ["properties"],
   segment: ["filter"],
+  receivedEmailDetail: ["headers"],
+  simulateEmail: ["variables"],
+  sandboxEmail: ["event.data"],
   emailDetail: ["events.*.data"],
   webhookDelivery: ["payload"],
   sendEmail: ["headers", "template.variables"],

@@ -31,12 +31,14 @@ import type {
   ListBroadcastsParams,
   ListContactsParams,
   ListEmailsParams,
+  ListReceivedEmailsParams,
   ListSuppressionsParams,
   ListWebhookDeliveriesParams,
   OpenReport,
   SendBroadcastParams,
   SendEmailParams,
   SendEventParams,
+  SimulateEmailParams,
   Snakify,
   TemplateVariable,
   TemplateVariableInput,
@@ -78,6 +80,10 @@ import type {
   WireEventAccepted,
   WireInboundAttachment,
   WireList,
+  WireReceivedEmail,
+  WireReceivedEmailAttachment,
+  WireReceivedEmailDetail,
+  WireSandboxEmail,
   WireSegment,
   WireSegmentContactRemoved,
   WireSegmentContactsAdded,
@@ -158,7 +164,7 @@ type Checked<L extends string, T> = [At<L>] extends [never]
     ? unknown
     : { "the SDK type lacks": Missing<L, T> };
 /** Witnesses of a property's enum values, each one checked against the SDK type. */
-type Enums<T> = { [K in keyof T & string]?: readonly NonNullable<ElementOf<NonNullable<T[K]>>>[] };
+type Enums<T> = { [K in keyof T & string]?: readonly (ElementOf<NonNullable<T[K]>> | Extract<T[K], null>)[] };
 
 /** Locations covered, with their enum witnesses (property → values). */
 export const SHAPES: Map<string, Record<string, readonly unknown[]>> = new Map();
@@ -278,6 +284,15 @@ cover<WireEmailEvent>()("EmailEvent", {
 });
 cover<WireList<WireEmail>>()("EmailList");
 cover<EmailTag>()("EmailTag");
+cover<WireReceivedEmail>()("ReceivedEmail");
+cover<WireReceivedEmailDetail>()("ReceivedEmailDetail");
+cover<WireReceivedEmailAttachment>()("ReceivedEmailAttachment", { disposition: ["attachment", "inline", null] });
+cover<WireList<WireReceivedEmail>>()("ReceivedEmailList");
+const SANDBOX_EVENTS = ["email.delivered", "email.bounced", "email.complained", "email.received"] as const;
+cover<WireSandboxEmail>()("SandboxEmail");
+cover<WireSandboxEmail["event"]>()("SandboxEmail.event", { type: SANDBOX_EVENTS });
+cover<WireSandboxEmail["preview"]>()("SandboxEmail.preview");
+cover<SimulateEmailParams>()("POST /sandbox/emails", { event: SANDBOX_EVENTS });
 cover<WireEventAccepted>()("EventAccepted");
 cover<WireSegment>()("Segment");
 cover<WireSegmentContactRemoved>()("SegmentContactRemoved");
@@ -378,6 +393,7 @@ cover<WireTestWebhookBody, Snakify<TestWebhookParams>>()("POST /webhooks/{id}/te
 
 query<ListBroadcastsParams>()("GET /broadcasts", ["limit", "after"]);
 query<ListContactsParams>()("GET /contacts", ["search", "segment_id", "limit", "after"]);
+query<ListReceivedEmailsParams>()("GET /received-emails", ["limit", "after", "query", "recipient", "domain_id"]);
 query<ListEmailsParams>()("GET /emails", ["limit", "after"]);
 query<ListSuppressionsParams>()("GET /suppressions", ["reason", "search", "limit", "after"], { reason: SUPPRESSION_REASON });
 query<ListWebhookDeliveriesParams>()("GET /webhooks/{id}/deliveries", ["limit", "after"]);
