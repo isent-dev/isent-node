@@ -32,6 +32,8 @@ export interface RequestSpec {
   keepResponse?: KeepPaths;
   /** Send the query and body, and return the response, exactly as given: no case conversion (`Isent#request`). */
   raw?: boolean;
+  /** Return successful downloads as bytes. API errors still use JSON. */
+  binary?: boolean;
 }
 
 // Backoff: full jitter over 0.5 s, 1 s, 2 s ... capped at 8 s. A retry-after over 60 s is not waited for.
@@ -195,7 +197,7 @@ export class HttpClient {
       }
     }
     const headers: Record<string, string> = {
-      accept: "application/json",
+      accept: spec.binary ? "application/octet-stream" : "application/json",
       "user-agent": `isent-typescript/${VERSION}`,
       ...defaults,
       ...extra,
@@ -227,7 +229,7 @@ export class HttpClient {
     const timeout = options.timeout ?? this.config.timeout;
 
     for (let attempt = 0; ; attempt++) {
-      const outcome = await this.attempt(url, init, timeout, options.signal, spec.raw ? null : spec.keepResponse);
+      const outcome = await this.attempt(url, init, timeout, options.signal, spec);
       const canRetry = retryable && attempt < this.config.maxRetries;
       if (outcome.kind === "failure") {
         if (!(canRetry && outcome.retryable)) return { data: null, error: outcome.error, headers: null };
@@ -253,8 +255,7 @@ export class HttpClient {
     init: RequestInit,
     timeout: number,
     signal: AbortSignal | undefined,
-    // null: return the body as it is (raw requests).
-    keep: KeepPaths | undefined | null,
+    spec: RequestSpec,
   ): Promise<Attempt> {
     if (signal?.aborted) {
       return {
@@ -274,8 +275,12 @@ export class HttpClient {
     try {
       const fetchImpl = this.config.fetch ?? (globalThis.fetch as FetchLike);
       const response = await fetchImpl(url, { ...init, signal: controller.signal });
-      const text = await response.text();
       const headers = headersOf(response);
+      if (response.ok && spec.binary) {
+        const data = new Uint8Array(await response.arrayBuffer());
+        return { kind: "response", status: response.status, retryAfter: undefined, result: { data, error: null, headers } };
+      }
+      const text = await response.text();
       let body: unknown = null;
       let parsed = true;
       if (text.trim()) {
@@ -307,7 +312,7 @@ export class HttpClient {
         kind: "response",
         status: response.status,
         retryAfter,
-        result: { data: keep === null ? body : camelize(body, keep), error: null, headers },
+        result: { data: spec.raw ? body : camelize(body, spec.keepResponse), error: null, headers },
       };
     } catch (cause) {
       if (signal?.aborted) {

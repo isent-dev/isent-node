@@ -12,6 +12,27 @@ export interface Operation {
 }
 
 export const operations: Operation[] = [
+  {
+    operationId: "receivedEmails.list",
+    method: "GET",
+    path: "/received-emails",
+    call: (i) => i.receivedEmails.list({ limit: 5, domainId: "dom_1" }),
+    query: { limit: "5", domain_id: "dom_1" },
+  },
+  { operationId: "receivedEmails.get", method: "GET", path: "/received-emails/em_1", call: (i) => i.receivedEmails.get("em_1") },
+  {
+    operationId: "receivedEmails.attachments.download",
+    method: "GET",
+    path: "/received-emails/em_1/attachments/att_1",
+    call: (i) => i.receivedEmails.attachments.download("em_1", "att_1"),
+  },
+  {
+    operationId: "emails.simulate",
+    method: "POST",
+    path: "/sandbox/emails",
+    call: (i) => i.emails.simulate({ from: "a@x.dev", to: "b@y.dev", subject: "Hi", text: "hello", event: "email.delivered" }),
+    body: { from: "a@x.dev", to: "b@y.dev", subject: "Hi", text: "hello", event: "email.delivered" },
+  },
   // emails
   {
     operationId: "emails.send",
@@ -273,6 +294,7 @@ export const operations: Operation[] = [
 
 /** The methods that page with `iterate`, by the operation they call. */
 export const iterators: Record<string, (isent: Isent) => AsyncGenerator<{ id: string }>> = {
+  "receivedEmails.list": (i) => i.receivedEmails.iterate(),
   "emails.list": (i) => i.emails.iterate(),
   "contacts.list": (i) => i.contacts.iterate(),
   "broadcasts.list": (i) => i.broadcasts.iterate(),

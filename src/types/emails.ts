@@ -196,3 +196,23 @@ export interface UpdateEmailParams {
 }
 
 export interface ListEmailsParams extends PaginationParams {}
+
+export type SandboxEventType = "email.delivered" | "email.bounced" | "email.complained" | "email.received";
+
+export interface SimulateEmailParams {
+  from: string;
+  to: string | string[];
+  subject: string;
+  event: SandboxEventType;
+  html?: string;
+  text?: string;
+  variables?: Record<string, string>;
+}
+
+export interface WireSandboxEmail {
+  id: string;
+  preview: { subject: string; html: string | null; text: string | null };
+  event: { type: SandboxEventType; created_at: string; data: Record<string, unknown> };
+}
+
+export interface SandboxEmail extends Camelize<WireSandboxEmail> {}

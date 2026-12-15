@@ -6,6 +6,7 @@ import { Contacts } from "./resources/contacts";
 import { Domains } from "./resources/domains";
 import { Emails } from "./resources/emails";
 import { Events } from "./resources/events";
+import { ReceivedEmails } from "./resources/received-emails";
 import { Segments } from "./resources/segments";
 import { Suppressions } from "./resources/suppressions";
 import { Templates } from "./resources/templates";
@@ -68,6 +69,7 @@ function env(name: string): string | undefined {
  *   const { data, error } = await isent.emails.send({ from, to, subject, html });
  */
 export class Isent<TThrow extends boolean = false> {
+  readonly receivedEmails: ReceivedEmails<TThrow>;
   readonly emails: Emails<TThrow>;
   readonly domains: Domains<TThrow>;
   readonly apiKeys: ApiKeys<TThrow>;
@@ -113,6 +115,7 @@ export class Isent<TThrow extends boolean = false> {
       throwOnError: options.throwOnError === true,
     });
     this.#http = http;
+    this.receivedEmails = new ReceivedEmails(http);
     this.emails = this.createEmails(http);
     this.domains = new Domains(http);
     this.apiKeys = new ApiKeys(http);
