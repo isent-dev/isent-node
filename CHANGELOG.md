@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/isent-dev/isent-node/compare/v1.0.2...v1.1.0) (2026-12-15)
+
+
+### Features
+
+* support received email and sandbox simulations ([#10](https://github.com/isent-dev/isent-node/issues/10)) ([1bd5292](https://github.com/isent-dev/isent-node/commit/1bd52926ebf74a4b5909a174952f1f805c66c462))
+
 ## [1.0.2](https://github.com/isent-dev/isent-node/compare/v1.0.1...v1.0.2) (2026-12-15)
 
 
