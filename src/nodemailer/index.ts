@@ -178,11 +178,16 @@ async function convertMail(
         params.attachments = await Promise.all(
           list.map(async (a, index) => {
             if (!a || typeof a !== "object") throw 0;
-            const { filename: fn, contentType: ct } = a;
-            if ((fn !== undefined && fn !== false && typeof fn !== "string") || (ct !== undefined && typeof ct !== "string")) throw 0;
+            const { filename: fn, contentType: ct, cid } = a;
+            if (
+              (fn !== undefined && fn !== false && typeof fn !== "string") ||
+              (ct !== undefined && typeof ct !== "string") ||
+              (cid !== undefined && typeof cid !== "string")
+            )
+              throw 0;
             const content = await attachmentContent(a, index, owned);
             const filename = fn || `attachment-${index + 1}`;
-            return ct ? { filename, content, contentType: ct } : { filename, content };
+            return { filename, content, ...(ct && { contentType: ct }), ...(cid !== undefined && { contentId: cid }) };
           }),
         );
       }

@@ -26,7 +26,6 @@ import type {
   CreateWebhookParams,
   DelayReport,
   DeliveryReport,
-  EmailAttachmentMeta,
   EmailTag,
   ListBroadcastsParams,
   ListContactsParams,
@@ -74,6 +73,7 @@ import type {
   WireDnsRecord,
   WireDomain,
   WireEmail,
+  WireEmailAttachmentMeta,
   WireEmailDetail,
   WireEmailEvent,
   WireEmailReceivedData,
@@ -264,7 +264,7 @@ cover<WireDnsRecord>()("DnsRecord", {
 cover<WireDomain>()("Domain", { status: DOMAIN_STATUS, tls: ["opportunistic", "enforced"], ip_pool: ["shared", "dedicated"] });
 cover<WireList<WireDomain>>()("DomainList");
 cover<WireEmail>()("Email", { status: EMAIL_STATUS, last_event: EMAIL_STATUS });
-cover<EmailAttachmentMeta>()("EmailAttachment");
+cover<WireEmailAttachmentMeta>()("EmailAttachment");
 cover<WireEmailDetail>()("EmailDetail", { status: EMAIL_STATUS, last_event: EMAIL_STATUS });
 cover<WireEmailEvent>()("EmailEvent", {
   type: [

@@ -11,5 +11,7 @@ export default defineConfig({
   platform: "neutral",
   target: "es2022",
   dts: true,
+  // Keep API docs in the declarations and omit duplicate copies from runtime bundles.
+  outputOptions: { comments: { jsdoc: false } },
   clean: true,
 });

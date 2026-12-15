@@ -10,6 +10,7 @@ export interface EncodedAttachment {
   /** Base64. */
   content: string;
   contentType?: string;
+  contentId?: string;
 }
 
 // A specifier in a variable, so bundlers for edge runtimes leave this import alone (it fails there, with a clear error).
@@ -107,11 +108,15 @@ const shownRaw = (raw: unknown): string => {
 };
 
 /** Build an SDK-owned URL attachment whose debug output shows only the URL's origin. */
-export function attachmentFromUrl(url: string | URL, options: { filename?: string; contentType?: string } = {}): UrlAttachment {
+export function attachmentFromUrl(
+  url: string | URL,
+  options: Pick<UrlAttachment, "filename" | "contentType" | "contentId"> = {},
+): UrlAttachment {
   const out: UrlAttachment = {
     url,
     ...(options.filename !== undefined ? { filename: options.filename } : {}),
     ...(options.contentType !== undefined ? { contentType: options.contentType } : {}),
+    ...(options.contentId !== undefined ? { contentId: options.contentId } : {}),
   };
   return withShownDebug(
     out,
@@ -238,11 +243,12 @@ async function encodeOne(
   if (!attachment || typeof attachment !== "object") throw invalid(owned, "An attachment needs `content`, `path` or `url`.");
   let filename: string | undefined;
   let contentType: string | undefined;
+  let contentId: string | undefined;
   let rawPath: string | undefined;
   let rawUrl: string | undefined;
   let source: Extract<Attachment, { content: unknown }>["content"] | undefined;
   try {
-    ({ filename, contentType } = attachment);
+    ({ filename, contentType, contentId } = attachment);
     rawPath = (attachment as { path?: string }).path;
     if (rawPath === undefined) {
       rawUrl = (attachment as { url?: string }).url;
@@ -251,7 +257,8 @@ async function encodeOne(
   } catch {
     throw invalid(owned, CONTENT_ERR);
   }
-  if (typeof contentType !== "undefined" && typeof contentType !== "string") throw invalid(owned, CONTENT_ERR);
+  if ((contentType !== undefined && typeof contentType !== "string") || (contentId !== undefined && typeof contentId !== "string"))
+    throw invalid(owned, CONTENT_ERR);
   let content: string;
   let urlDerived = false;
   if (rawPath !== undefined) {
@@ -301,7 +308,9 @@ async function encodeOne(
     throw invalid(owned, "An attachment needs `content`, `path` or `url`.");
   }
   if (!filename || typeof filename !== "string") throw invalid(owned, "An attachment needs a `filename`.");
-  const encoded: EncodedAttachment = contentType ? { filename, content, contentType } : { filename, content };
+  const encoded: EncodedAttachment = { filename, content };
+  if (contentType) encoded.contentType = contentType;
+  if (contentId !== undefined) encoded.contentId = contentId;
   return withShownDebug(
     encoded,
     () => ({

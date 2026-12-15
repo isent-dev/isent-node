@@ -337,7 +337,7 @@ describe("encodeAttachment", () => {
 
     // Throwing getters on `attachment.content` (or other attachment properties) are read inside the sanitizing boundary,
     // never read twice, and converted to static, cause-free `invalid_attachment` in both encodeAttachment and emails.send.
-    for (const prop of ["content", "filename", "contentType", "path", "url"] as const) {
+    for (const prop of ["content", "filename", "contentType", "contentId", "path", "url"] as const) {
       let getterReads = 0;
       const poisonAttachment = { filename: "ok.txt", content: "YWJj" } as Record<string, unknown>;
       Object.defineProperty(poisonAttachment, prop, {
@@ -648,6 +648,30 @@ describe("emails.send with attachments", () => {
       { filename: "logo.png", content: b64, content_type: "image/png" },
       { filename: "b.txt", content: b64, content_type: "text/plain" },
     ]);
+  });
+
+  it("preserves bare content IDs for byte, file and URL sources and reads mixed-case metadata", async () => {
+    const path = join(dir, "photo.png");
+    writeFileSync(path, bytes);
+    const { isent, calls } = client([
+      new Response(bytes, { headers: { "content-type": "image/png" } }),
+      json({ id: "em_1" }),
+      json({ attachments: [{ filename: "logo.png", contentType: "image/png", content_id: "logo", size: 12 }] }),
+    ]);
+    await isent.emails.send({
+      ...email,
+      html: '<img src="cid:logo">',
+      attachments: [
+        { filename: "logo.png", content: b64, contentId: "logo" },
+        { path, contentId: "photo" },
+        attachmentFromUrl("https://files.test/banner.png", { contentId: "banner@example.com" }),
+      ],
+    });
+    expect(calls[1]?.body).toMatchObject({
+      attachments: [{ content_id: "logo" }, { content_id: "photo" }, { content_id: "banner@example.com", content_type: "image/png" }],
+    });
+    const { data } = await isent.emails.get("em_1");
+    expect(data?.attachments[0]).toEqual({ filename: "logo.png", contentType: "image/png", contentId: "logo", size: 12 });
   });
 
   it("answers invalid_attachment without sending, or throws it with throwOnError", async () => {
