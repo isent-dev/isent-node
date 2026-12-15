@@ -231,6 +231,11 @@ await isent.emails.send({
 });
 ```
 
+For an inline image, pair `html: '<img src="cid:logo">'` with
+`attachments: [{ filename: "logo.png", content: imageBytes, contentId: "logo" }]`.
+Use a unique bare ID per attachment, without angle brackets or the `cid:` prefix.
+Nodemailer accepts the same ID in its `cid` field.
+
 The filename defaults to the file's or URL's last segment and the MIME type to the Blob's or the response's (the API
 otherwise infers it from the extension). Attachments total at most 3 MB and are not allowed in batches. A file that
 cannot be read or fetched answers an `invalid_attachment` error without sending. A `url` must be `http` or `https`;

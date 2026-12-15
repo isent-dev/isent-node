@@ -36,12 +36,15 @@ export interface EmailTag {
 }
 
 /** An attachment's metadata (the content is not returned). The API names the MIME type `contentType` here. */
-export interface EmailAttachmentMeta {
+export interface WireEmailAttachmentMeta {
   filename: string;
   contentType: string;
+  content_id?: string;
   /** Bytes. */
   size: number;
 }
+
+export interface EmailAttachmentMeta extends Camelize<WireEmailAttachmentMeta> {}
 
 export interface WireEmail {
   object: "email";
@@ -53,7 +56,7 @@ export interface WireEmail {
   reply_to: string[];
   subject: string;
   tags: EmailTag[];
-  attachments: EmailAttachmentMeta[];
+  attachments: WireEmailAttachmentMeta[];
   status: EmailStatus;
   /** The latest delivery event; the same as status. */
   last_event: EmailStatus;
@@ -103,7 +106,7 @@ export interface WireSendEmailBody {
   text?: string;
   tags?: EmailTag[];
   headers?: Record<string, string>;
-  attachments?: { filename: string; content: string; content_type?: string }[];
+  attachments?: { filename: string; content: string; content_type?: string; content_id?: string }[];
   scheduled_at?: string;
   template?: { id: string; variables?: Record<string, TemplateVariableValue> };
 }
@@ -133,6 +136,8 @@ interface AttachmentFields {
   filename?: string;
   /** MIME type, e.g. application/pdf. Defaults to a Blob's type or the fetched URL's content-type. */
   contentType?: string;
+  /** Bare Content-ID, unique within the email. Use "logo" for an HTML reference to "cid:logo". */
+  contentId?: string;
 }
 
 /** The file's content: a string is sent as is and must be base64; bytes and Blobs are encoded for you. */

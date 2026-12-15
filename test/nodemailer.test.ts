@@ -63,6 +63,18 @@ describe("isent/nodemailer", () => {
     });
   });
 
+  it("passes the bare Nodemailer cid to inline attachments", async () => {
+    const { transport, calls } = transporter(json({ id: "em_1" }));
+    await transport.sendMail({
+      from: "a@example.com",
+      to: "b@example.com",
+      subject: "Logo",
+      html: '<img src="cid:logo@example.com">',
+      attachments: [{ filename: "logo.png", content: Buffer.from([1, 2]), cid: "logo@example.com" }],
+    });
+    expect(calls[0]?.body).toMatchObject({ attachments: [{ content_id: "logo@example.com", content: "AQI=" }] });
+  });
+
   it("passes isent options: tags, scheduling, a template and an idempotency key", async () => {
     const { transport, calls } = transporter(json({ id: "em_2" }));
     await transport.sendMail({
