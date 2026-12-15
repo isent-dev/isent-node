@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/isent-dev/isent-node/compare/v1.1.0...v1.2.0) (2026-12-15)
+
+
+### Features
+
+* support inline email attachments ([#12](https://github.com/isent-dev/isent-node/issues/12)) ([1152193](https://github.com/isent-dev/isent-node/commit/11521933ce93040eed5d7fb34ccef908df1ed6b2))
+
 ## [1.1.0](https://github.com/isent-dev/isent-node/compare/v1.0.2...v1.1.0) (2026-12-15)
 
 
