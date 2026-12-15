@@ -200,6 +200,8 @@ export interface WireEventAccepted {
   contact_id: string;
   /** The automation runs this event started. */
   runs: WireAutomationRun[];
+  /** True when the monthly allowance blocked additional matching runs. */
+  limit_reached?: boolean;
 }
 
 export interface WireSendEventBody {
