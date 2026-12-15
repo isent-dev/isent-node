@@ -103,6 +103,17 @@ describe("user data is never rewritten", () => {
     expect(data?.contactId).toBe("con_1");
   });
 
+  it("preserves the started runs and exposes a partial event acceptance", async () => {
+    const runs = [{ object: "automation_run", id: "run_1", automation_id: "au_1", status: "running" }];
+    const { isent, calls } = client([
+      json({ object: "event", event: "order.paid", contact_id: "con_1", runs, limit_reached: true }, { status: 202 }),
+    ]);
+    const { data } = await isent.events.send({ event: "order.paid", contactId: "con_1" });
+    expect(data?.limitReached).toBe(true);
+    expect(data?.runs[0]?.automationId).toBe("au_1");
+    expect(calls).toHaveLength(1);
+  });
+
   it("segment filters, both ways", async () => {
     const filter = { all_of: [{ property: "plan_tier", equals: "pro" }] };
     const { isent, calls } = client([json({ object: "segment", id: "seg_1", contacts_count: 0, filter })]);

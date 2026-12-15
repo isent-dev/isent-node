@@ -324,6 +324,14 @@ describe("retries", () => {
     expect(calls).toHaveLength(1);
   });
 
+  it("exposes a fully blocked event as a quota error without successful runs", async () => {
+    const { isent, calls } = client([apiError(429, "monthly_quota_exceeded")], { maxRetries: 0 });
+    const { error, data } = await isent.events.send({ event: "order.paid", contactId: "con_1" });
+    expect(error).toMatchObject({ name: "monthly_quota_exceeded", statusCode: 429 });
+    expect(data).toBeNull();
+    expect(calls).toHaveLength(1);
+  });
+
   it("waits retry-after seconds on 429", async () => {
     const { isent, calls } = client([apiError(429, "rate_limit_exceeded", { "retry-after": "3" }), json({ id: "em_1" })]);
     const pending = isent.emails.send(send);
